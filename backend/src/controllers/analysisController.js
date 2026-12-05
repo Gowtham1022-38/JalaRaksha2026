@@ -12,7 +12,7 @@ export const analyzeReading = async (req, res, next) => {
       readingTimestamp,
     } = req.body;
 
-    // Validate IDs
+    // 1. Validate IDs
     const readingId = Number(reading_id);
     const sourceId = Number(source_id);
 
@@ -28,7 +28,7 @@ export const analyzeReading = async (req, res, next) => {
       });
     }
 
-    // Validate readings object
+    // 2. Validate readings object
     if (
       !readings ||
       typeof readings !== "object" ||
@@ -40,7 +40,47 @@ export const analyzeReading = async (req, res, next) => {
       });
     }
 
-    // Validate timestamp
+    // 3. Validate individual parameter readings
+    const readingEntries = Object.entries(readings);
+
+    if (readingEntries.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "At least one water parameter reading is required.",
+      });
+    }
+
+    for (const [parameterCode, value] of readingEntries) {
+      if (
+        typeof value !== "number" ||
+        !Number.isFinite(value) ||
+        value < 0
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: `Invalid value for ${parameterCode}. Reading must be a non-negative number.`,
+        });
+      }
+    }
+
+    // 4. Fetch active threshold rules
+    const rules = await getActiveThresholdRules();
+
+    // 5. Validate parameter names
+    const allowedParameters = new Set(
+      rules.map((rule) => rule.parameter_code)
+    );
+
+    for (const [parameterCode] of readingEntries) {
+      if (!allowedParameters.has(parameterCode)) {
+        return res.status(400).json({
+          success: false,
+          message: `Unknown water parameter: ${parameterCode}`,
+        });
+      }
+    }
+
+    // 6. Validate timestamp
     if (
       typeof readingTimestamp !== "string" ||
       !readingTimestamp.trim() ||
@@ -52,17 +92,14 @@ export const analyzeReading = async (req, res, next) => {
       });
     }
 
-    // Fetch threshold rules
-    const rules = await getActiveThresholdRules();
-
-    // Perform analysis
+    // 7. Perform water quality analysis
     const analysis = analyzeWaterQuality({
       readings,
       rules,
       readingTimestamp,
     });
 
-    // Save analysis result
+    // 8. Save analysis result
     const query = `
       INSERT INTO analysis_results (
         reading_id,

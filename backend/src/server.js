@@ -2,6 +2,7 @@
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
+import { testDatabaseConnection } from "./config/db.js";
 
 dotenv.config();
 
@@ -33,9 +34,11 @@ app.get("/api/health", (req, res) => {
 const PORT = process.env.PORT || 5000;
 
 // Start server
-app.listen(PORT, () => {
+app.listen(PORT, async () => {
   console.log("-----------------------------------");
   console.log("JalaRaksha Backend Server Started");
   console.log(`Server URL: http://localhost:${PORT}`);
   console.log("-----------------------------------");
+
+  await testDatabaseConnection();
 });

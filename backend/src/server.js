@@ -3,10 +3,12 @@ import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import bcrypt from "bcrypt";
-import pool from "./config/db.js";
+
+import pool, { testDatabaseConnection } from "./config/db.js";
 
 import authRoutes from "../routes/authRoutes.js";
 import userRoutes from "../routes/userRoutes.js";
+import analysisRoutes from "./routes/analysisRoutes.js";
 
 dotenv.config();
 
@@ -15,8 +17,10 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+// Module Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
+app.use("/api/analysis", analysisRoutes);
 
 // Create initial ADMIN account if it does not exist
 const ensureAdmin = async () => {
@@ -91,11 +95,13 @@ const startServer = async () => {
 
     const PORT = process.env.PORT || 5000;
 
-    const server = app.listen(PORT, () => {
+    const server = app.listen(PORT, async () => {
       console.log("-----------------------------------");
       console.log("JalaRaksha Backend Server Started");
       console.log(`Server URL: http://localhost:${PORT}`);
       console.log("-----------------------------------");
+
+      await testDatabaseConnection();
     });
 
     server.on("close", () => {
@@ -105,6 +111,7 @@ const startServer = async () => {
     server.on("error", (error) => {
       console.error("SERVER ERROR:", error.message);
     });
+
   } catch (error) {
     console.error("STARTUP ERROR:", error.message);
   }

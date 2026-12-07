@@ -110,15 +110,18 @@ export const updateReading = async (req, res, next) => {
 
 export const dashboardStats = async (req, res, next) => {
   try {
+    const role = req.user.role;
+    const canSeeSources = role !== "REVIEWER";
+    const canSeeAlerts = role !== "VIEWER";
     const [sources, readings, analyses, statuses, alerts] = await Promise.all([
-      pool.query("SELECT COUNT(*) FROM water_sources"),
-      pool.query("SELECT COUNT(*) FROM sensor_readings"),
+      canSeeSources ? pool.query("SELECT COUNT(*) FROM water_sources") : null,
+      canSeeSources ? pool.query("SELECT COUNT(*) FROM sensor_readings") : null,
       pool.query("SELECT COUNT(*) FROM analysis_results"),
       pool.query(`SELECT overall_status, COUNT(*) FROM analysis_results GROUP BY overall_status`),
-      pool.query(`SELECT status, COUNT(*) FROM alerts GROUP BY status`).catch(() => ({ rows: [] })),
+      canSeeAlerts ? pool.query(`SELECT status, COUNT(*) FROM alerts GROUP BY status`) : null,
     ]);
     const statusMap = Object.fromEntries(statuses.rows.map((row) => [row.overall_status, Number(row.count)]));
-    const alertMap = Object.fromEntries(alerts.rows.map((row) => [row.status, Number(row.count)]));
+    const alertMap = Object.fromEntries((alerts?.rows || []).map((row) => [row.status, Number(row.count)]));
     const recent = await pool.query(
       `SELECT a.*, s.name AS source_name FROM analysis_results a
        LEFT JOIN water_sources s ON s.id=a.source_id ORDER BY a.analyzed_at DESC LIMIT 6`
@@ -126,14 +129,18 @@ export const dashboardStats = async (req, res, next) => {
     res.json({
       success: true,
       data: {
-        total_sources: Number(sources.rows[0].count),
-        total_readings: Number(readings.rows[0].count),
+        ...(canSeeSources ? {
+          total_sources: Number(sources.rows[0].count),
+          total_readings: Number(readings.rows[0].count),
+        } : {}),
         total_analyses: Number(analyses.rows[0].count),
         normal: statusMap.WITHIN_CONFIGURED_RANGE || 0,
         warning: statusMap.WARNING || 0,
         critical: statusMap.CRITICAL || 0,
         unknown: statusMap.UNKNOWN || 0,
-        open_alerts: (alertMap.OPEN || 0) + (alertMap.IN_PROGRESS || 0) + (alertMap.ACKNOWLEDGED || 0),
+        ...(canSeeAlerts ? {
+          open_alerts: (alertMap.OPEN || 0) + (alertMap.IN_PROGRESS || 0) + (alertMap.ACKNOWLEDGED || 0),
+        } : {}),
         recent_analyses: recent.rows,
       },
     });
@@ -162,7 +169,7 @@ export const listAlerts = async (req, res, next) => {
       `SELECT al.*, s.name AS source_name
        FROM alerts al LEFT JOIN water_sources s ON s.id=al.source_id
        ORDER BY al.created_at DESC LIMIT 500`
-    ).catch(() => ({ rows: [] }));
+    );
     res.json({ success: true, data: result.rows });
   } catch (error) { next(error); }
 };

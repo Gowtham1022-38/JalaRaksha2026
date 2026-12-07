@@ -1,9 +1,13 @@
+
 import { useState } from "react";
 import { Droplets } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { api } from "../services/api";
+import { useLanguage } from "../contexts/LanguageContext";
 
 export default function Login() {
   const navigate = useNavigate();
+  const { language, setLanguage, t } = useLanguage();
   const [form, setForm] = useState({ email: "", password: "" });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -12,17 +16,17 @@ export default function Login() {
     event.preventDefault();
     setError("");
     setLoading(true);
+
     try {
-      const response = await fetch("http://localhost:5000/api/auth/login", {
+      const data = await api("/auth/login", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.message || "Login failed");
+
       localStorage.setItem("jalaraksha_token", data.token);
       localStorage.setItem("jalaraksha_user", JSON.stringify(data.user));
-      navigate("/");
+
+      navigate("/", { replace: true });
     } catch (err) {
       setError(err.message);
     } finally {
@@ -33,13 +37,48 @@ export default function Login() {
   return (
     <div className="login-page">
       <form className="login-card" onSubmit={submit}>
-        <div className="login-brand"><Droplets /><div><strong>JalaRaksha</strong><span>Water Intelligence</span></div></div>
-        <h1>Welcome back</h1>
-        <p>Sign in to your monitoring workspace.</p>
-        <label>Email<input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required /></label>
-        <label>Password<input type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required /></label>
+        <div className="login-brand">
+          <Droplets />
+          <div>
+            <strong>JalaRaksha</strong>
+            <span>{t("brand.tagline")}</span>
+          </div>
+        </div>
+
+        <label className="language-control login-language"><span>{t("login.language")}</span><select value={language} onChange={(event) => setLanguage(event.target.value)} aria-label={t("login.language")}><option value="en">English</option><option value="te">తెలుగు</option></select></label>
+
+        <h1>{t("login.welcome")}</h1>
+        <p>{t("login.description")}</p>
+
+        <label>
+          {t("login.email")}
+          <input
+            type="email"
+            value={form.email}
+            onChange={(e) =>
+              setForm({ ...form, email: e.target.value })
+            }
+            required
+          />
+        </label>
+
+        <label>
+          {t("login.password")}
+          <input
+            type="password"
+            value={form.password}
+            onChange={(e) =>
+              setForm({ ...form, password: e.target.value })
+            }
+            required
+          />
+        </label>
+
         {error && <div className="analysis-error">{error}</div>}
-        <button className="primary-button" disabled={loading}>{loading ? "Signing in..." : "Sign in"}</button>
+
+        <button className="primary-button" disabled={loading}>
+          {loading ? t("login.signingIn") : t("login.signIn")}
+        </button>
       </form>
     </div>
   );

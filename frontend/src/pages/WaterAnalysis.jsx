@@ -1,8 +1,11 @@
 
 import { useState } from "react";
 import { analyzeWater } from "../services/analysisService";
+import { useLanguage } from "../contexts/LanguageContext";
+import { localizeApiMessage } from "../services/apiMessage";
 
 function WaterAnalysis() {
+  const { t } = useLanguage();
   const [form, setForm] = useState({
     reading_id: "",
     source_id: "",
@@ -40,7 +43,7 @@ function WaterAnalysis() {
       !Number.isSafeInteger(sourceId) ||
       sourceId <= 0
     ) {
-      setError("Reading ID and Source ID must be positive integers.");
+      setError(t("analysis.validationIds"));
       return;
     }
 
@@ -50,7 +53,7 @@ function WaterAnalysis() {
       form.turbidity === "" ||
       !form.readingTimestamp
     ) {
-      setError("Please fill in all fields.");
+      setError(t("analysis.validationRequired"));
       return;
     }
 
@@ -66,14 +69,14 @@ function WaterAnalysis() {
       tds < 0 ||
       turbidity < 0
     ) {
-      setError("Please enter valid non-negative water values.");
+      setError(t("analysis.validationValues"));
       return;
     }
 
     const timestamp = new Date(form.readingTimestamp);
 
     if (Number.isNaN(timestamp.getTime())) {
-      setError("Please enter a valid reading date and time.");
+      setError(t("analysis.validationDate"));
       return;
     }
 
@@ -94,7 +97,7 @@ function WaterAnalysis() {
       const data = await analyzeWater(payload);
       setResult(data.data);
     } catch (err) {
-      setError(err.message || "Unable to analyze water.");
+      setError(err.message || t("analysis.error"));
     } finally {
       setLoading(false);
     }
@@ -104,19 +107,17 @@ function WaterAnalysis() {
     <div className="analysis-page">
       <div className="analysis-heading">
         <div>
-          <h1>Water Quality Analysis</h1>
-          <p>
-            Enter water reading details to analyze water quality.
-          </p>
+          <h1>{t("analysis.title")}</h1>
+          <p>{t("analysis.description")}</p>
         </div>
       </div>
 
       <form className="analysis-form" onSubmit={handleSubmit}>
-        <h2>Reading Information</h2>
+        <h2>{t("analysis.readingInfo")}</h2>
 
         <div className="analysis-form-grid">
           <div className="analysis-field">
-            <label>Reading ID</label>
+            <label>{t("analysis.readingId")}</label>
             <input
               type="number"
               name="reading_id"
@@ -128,7 +129,7 @@ function WaterAnalysis() {
           </div>
 
           <div className="analysis-field">
-            <label>Source ID</label>
+            <label>{t("analysis.sourceId")}</label>
             <input
               type="number"
               name="source_id"
@@ -140,7 +141,7 @@ function WaterAnalysis() {
           </div>
 
           <div className="analysis-field analysis-full-width">
-            <label>Reading Date & Time</label>
+            <label>{t("analysis.timestamp")}</label>
             <input
               type="datetime-local"
               name="readingTimestamp"
@@ -151,7 +152,7 @@ function WaterAnalysis() {
           </div>
         </div>
 
-        <h2>Water Parameters</h2>
+        <h2>{t("analysis.parameters")}</h2>
 
         <div className="analysis-form-grid">
           <div className="analysis-field">
@@ -164,7 +165,7 @@ function WaterAnalysis() {
               min="0"
               max="14"
               step="0.1"
-              placeholder="Example: 7.2"
+              placeholder="7.2"
               required
             />
           </div>
@@ -178,7 +179,7 @@ function WaterAnalysis() {
               onChange={handleChange}
               min="0"
               step="any"
-              placeholder="Example: 450"
+              placeholder="450"
               required
             />
           </div>
@@ -192,7 +193,7 @@ function WaterAnalysis() {
               onChange={handleChange}
               min="0"
               step="any"
-              placeholder="Example: 3.5"
+              placeholder="3.5"
               required
             />
           </div>
@@ -209,21 +210,22 @@ function WaterAnalysis() {
           className="analysis-submit"
           disabled={loading}
         >
-          {loading ? "Analyzing..." : "Analyze Water"}
+          {loading ? t("analysis.analyzing") : t("analysis.analyze")}
         </button>
       </form>
 
       {result && (
         <div className="analysis-result">
-          <h2>Analysis Result</h2>
+          <div className="success-message" role="status">{t("analysis.success")}</div>
+          <h2>{t("analysis.result")}</h2>
 
           <div className="analysis-result-status">
-            <span>Overall Status</span>
-            <strong>{result.overall_status}</strong>
+            <span>{t("analysis.overallStatus")}</span>
+            <strong className={`status-badge ${String(result.overall_status).toLowerCase()}`}>{t(`status.${result.overall_status}`)}</strong>
           </div>
 
           {result.analysis_notes && (
-            <p>{result.analysis_notes}</p>
+            <p>{localizeApiMessage(result.analysis_notes)}</p>
           )}
 
           {result.parameter_results?.length > 0 && (
@@ -240,7 +242,7 @@ function WaterAnalysis() {
                     </p>
                   </div>
 
-                  <span>{parameter.status}</span>
+                  <span className={`status-badge ${String(parameter.status).toLowerCase()}`}>{t(`status.${parameter.status}`)}</span>
                 </div>
               ))}
             </div>

@@ -1,8 +1,11 @@
 
 import { useEffect, useState } from "react";
 import { getAnalysisHistory } from "../services/analysisHistoryService";
+import { useLanguage } from "../contexts/LanguageContext";
+import { localizeApiMessage } from "../services/apiMessage";
 
 function AnalysisHistory() {
+  const { language, t } = useLanguage();
   const [records, setRecords] = useState([]);
 
   const [pagination, setPagination] = useState({
@@ -67,14 +70,14 @@ function AnalysisHistory() {
           totalPages,
         }));
       } catch (err) {
-        setError(err.message || "Unable to load history.");
+        setError(err.message || t("state.unavailable"));
       } finally {
         setLoading(false);
       }
     }
 
     loadHistory();
-  }, [pagination.page, pagination.limit, status]);
+  }, [pagination.page, pagination.limit, status, t]);
 
   function handleStatusChange(event) {
     setStatus(event.target.value);
@@ -108,20 +111,14 @@ function AnalysisHistory() {
       return value;
     }
 
-    return date.toLocaleString("en-IN", {
+    return date.toLocaleString(language === "te" ? "te-IN" : "en-IN", {
       dateStyle: "medium",
       timeStyle: "short",
     });
   }
 
   function getStatusLabel(value) {
-    if (!value) return "Unknown";
-
-    if (value === "WITHIN_CONFIGURED_RANGE") {
-      return "Within range";
-    }
-
-    return value.charAt(0) + value.slice(1).toLowerCase();
+    return value ? t(`status.${value}`) : t("common.unknown");
   }
 
   function getStatusClass(value) {
@@ -144,52 +141,52 @@ function AnalysisHistory() {
     <div className="analysis-page">
       <div className="analysis-heading history-heading">
         <div>
-          <h1>Analysis History</h1>
-          <p>View previously analyzed water quality records.</p>
+          <h1>{t("history.title")}</h1>
+          <p>{t("history.description")}</p>
         </div>
 
         <select
           className="history-filter"
           value={status}
           onChange={handleStatusChange}
-          aria-label="Filter by status"
+          aria-label={t("history.filter")}
         >
-          <option value="">All Statuses</option>
-          <option value="WITHIN_CONFIGURED_RANGE">Within range</option>
-          <option value="WARNING">Warning</option>
-          <option value="CRITICAL">Critical</option>
-          <option value="UNKNOWN">Unknown</option>
+          <option value="">{t("history.allStatuses")}</option>
+          <option value="WITHIN_CONFIGURED_RANGE">{t("history.withinRange")}</option>
+          <option value="WARNING">{t("history.warning")}</option>
+          <option value="CRITICAL">{t("history.critical")}</option>
+          <option value="UNKNOWN">{t("history.unknown")}</option>
         </select>
       </div>
 
       <div className="panel history-panel">
         <div className="panel-heading">
           <div>
-            <h3>Water Analysis Records</h3>
-            <p>{pagination.totalRecords} records found</p>
+            <h3>{t("history.records")}</h3>
+            <p>{pagination.totalRecords} {t("history.recordsFound")}</p>
           </div>
         </div>
 
         {loading ? (
           <div className="history-message">
-            Loading analysis history...
+            {t("history.loading")}
           </div>
         ) : error ? (
           <div className="history-error">{error}</div>
         ) : records.length === 0 ? (
           <div className="history-message">
-            No analysis records found.
+            {t("history.empty")}
           </div>
         ) : (
           <div className="table-scroll">
             <table>
               <thead>
                 <tr>
-                  <th>ANALYSIS ID</th>
-                  <th>READING ID</th>
-                  <th>SOURCE ID</th>
-                  <th>STATUS</th>
-                  <th>ANALYZED AT</th>
+                  <th>{t("history.analysisId")}</th>
+                  <th>{t("history.readingId")}</th>
+                  <th>{t("history.sourceId")}</th>
+                  <th>{t("history.status")}</th>
+                  <th>{t("history.analyzedAt")}</th>
                 </tr>
               </thead>
 
@@ -235,7 +232,7 @@ function AnalysisHistory() {
 
         <div className="history-pagination">
           <span>
-            Page {pagination.page} of {pagination.totalPages}
+            {t("history.page")} {pagination.page} {t("history.of")} {pagination.totalPages}
           </span>
 
           <div className="history-pagination-buttons">
@@ -243,20 +240,19 @@ function AnalysisHistory() {
               onClick={handlePrevious}
               disabled={loading || pagination.page <= 1}
             >
-              ← Previous
+              ← {t("history.previous")}
             </button>
 
             <button
               onClick={handleNext}
               disabled={loading || pagination.page >= pagination.totalPages}
             >
-              Next →
+              {t("history.next")} →
             </button>
           </div>
         </div>
       </div>
 
-      {/* Analysis Details Modal */}
       {selectedRecord && (
         <div
           className="details-overlay"
@@ -268,7 +264,7 @@ function AnalysisHistory() {
           >
             <div className="details-header">
               <div>
-                <h2>Analysis Details</h2>
+                <h2>{t("history.details")}</h2>
                 <p>
                   Analysis ID:{" "}
                   {selectedRecord.id ?? selectedRecord.analysis_id ?? "—"}
@@ -278,37 +274,38 @@ function AnalysisHistory() {
               <button
                 type="button"
                 className="details-close"
+                aria-label={t("common.close")}
                 onClick={() => setSelectedRecord(null)}
               >
-                ✕
+                ×
               </button>
             </div>
 
             <div className="details-info-grid">
               <div>
-                <span>Reading ID</span>
+                <span>{t("analysis.readingId")}</span>
                 <strong>{selectedRecord.reading_id ?? "—"}</strong>
               </div>
 
               <div>
-                <span>Source ID</span>
+                <span>{t("analysis.sourceId")}</span>
                 <strong>{selectedRecord.source_id ?? "—"}</strong>
               </div>
 
               <div>
-                <span>Overall Status</span>
+                <span>{t("analysis.overallStatus")}</span>
                 <strong>
                   {getStatusLabel(selectedRecord.overall_status)}
                 </strong>
               </div>
 
               <div>
-                <span>Analyzed At</span>
+                <span>{t("history.analyzedAt")}</span>
                 <strong>{formatDate(selectedRecord.analyzed_at)}</strong>
               </div>
             </div>
 
-            <h3>Parameter Results</h3>
+            <h3>{t("history.parameterResults")}</h3>
 
             {Array.isArray(selectedRecord.parameter_results) &&
             selectedRecord.parameter_results.length > 0 ? (
@@ -319,28 +316,27 @@ function AnalysisHistory() {
                     key={`${parameter.parameter_code || "parameter"}-${index}`}
                   >
                     <div>
-                      <strong>{parameter.parameter_name || parameter.parameter_code || "Parameter"}</strong>
+                      <strong>{parameter.parameter_name || parameter.parameter_code || t("analysis.parameter")}</strong>
                       <p>
                         {parameter.measured_value ?? "—"}{" "}
                         {parameter.unit || ""}
                       </p>
                     </div>
 
-                    <span>{parameter.status || "Unknown"}</span>
+                    <span className={`status-badge ${String(parameter.status || "UNKNOWN").toLowerCase()}`}>{t(`status.${parameter.status || "UNKNOWN"}`)}</span>
                   </div>
                 ))}
               </div>
             ) : (
               <p className="details-empty">
-                Parameter details are not available in this history response.
+                {t("history.noParameters")}
               </p>
             )}
 
-            <h3>Analysis Notes</h3>
+            <h3>{t("history.notes")}</h3>
 
             <p className="details-notes">
-              {selectedRecord.analysis_notes ||
-                "No additional notes available."}
+              {localizeApiMessage(selectedRecord.analysis_notes || t("history.noNotes"), language)}
             </p>
           </div>
         </div>

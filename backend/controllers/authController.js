@@ -7,7 +7,7 @@ import {
   createUser,
   findUserByEmail,
   findUserById,
-} from "../models/userModel.js";
+} from "../models/usermodel.js";
 
 // User Registration
 export const register = async (req, res) => {

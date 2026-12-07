@@ -4,6 +4,7 @@ import cors from "cors";
 import dotenv from "dotenv";
 import { testDatabaseConnection } from "./config/db.js";
 import analysisRoutes from "./routes/analysisRoutes.js";
+import alertRoutes from "./modules/alerts/alert.routes.js";
 
 dotenv.config();
 
@@ -12,14 +13,23 @@ const app = express();
 // Middleware
 app.use(cors());
 app.use(express.json());
+
+// Module Routes
 app.use("/api/analysis", analysisRoutes);
+app.use("/api/alerts", alertRoutes);
+app.get("/api/alerts-test", (req, res) => {
+  res.json({
+    success: true,
+    message: "Alerts route test working"
+  });
+});
 
 // Home route
 app.get("/", (req, res) => {
   res.status(200).json({
     success: true,
     message: "Welcome to JalaRaksha Backend API",
-    module: "Gowtham - Backend & Water Quality Analysis",
+    module: "JalaRaksha Backend",
   });
 });
 

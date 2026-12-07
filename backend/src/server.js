@@ -9,6 +9,8 @@ import pool, { testDatabaseConnection } from "./config/db.js";
 import authRoutes from "../routes/authRoutes.js";
 import userRoutes from "../routes/userRoutes.js";
 import analysisRoutes from "./routes/analysisRoutes.js";
+import moduleRoutes from "./routes/moduleRoutes.js";
+import errorMiddleware from "./middleware/errorMiddleware.js";
 
 dotenv.config();
 
@@ -21,13 +23,21 @@ app.use(express.json());
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/analysis", analysisRoutes);
+app.use("/api", moduleRoutes);
 
 // Create initial ADMIN account if it does not exist
 const ensureAdmin = async () => {
   const { ADMIN_NAME, ADMIN_EMAIL, ADMIN_PASSWORD } = process.env;
 
   if (!ADMIN_NAME || !ADMIN_EMAIL || !ADMIN_PASSWORD) {
-    throw new Error("ADMIN details are missing in backend/.env");
+    console.warn("ADMIN details are missing in backend/.env");
+    return;
+  }
+
+  const usersTable = await pool.query("SELECT to_regclass('public.users') AS table_name");
+  if (!usersTable.rows[0].table_name) {
+    console.warn("The users table is missing. Run backend/database/complete_module_migration.sql.");
+    return;
   }
 
   const existing = await pool.query(
@@ -77,6 +87,8 @@ app.get("/api/health", async (req, res) => {
       database: "CONNECTED",
       status: "ACTIVE",
     });
+
+
   } catch (error) {
     console.error("DATABASE ERROR DETAILS:", error);
 
@@ -87,6 +99,8 @@ app.get("/api/health", async (req, res) => {
     });
   }
 });
+
+app.use(errorMiddleware);
 
 // Start server only after ADMIN setup
 const startServer = async () => {

@@ -2,7 +2,7 @@
 import pg from "pg";
 import dotenv from "dotenv";
 
-dotenv.config();
+dotenv.config({ path: "backend/.env" });
 
 const { Pool } = pg;
 

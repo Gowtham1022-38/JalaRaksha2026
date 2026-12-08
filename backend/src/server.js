@@ -38,9 +38,31 @@ app.use(express.json());
 // Module Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
+// Public Health Route
+app.get("/api/health", async (req, res) => {
+  try {
+    await pool.query("SELECT 1");
+
+    res.status(200).json({
+      success: true,
+      message: "JalaRaksha Backend is running successfully",
+      database: "CONNECTED",
+      status: "ACTIVE",
+    });
+  } catch (error) {
+    console.error("DATABASE ERROR:", error.message);
+
+    res.status(503).json({
+      success: false,
+      message: "Database connection failed",
+      database: "DISCONNECTED",
+    });
+  }
+});
+
+// Protected API Routes
 app.use("/api/analysis", analysisRoutes);
 app.use("/api", moduleRoutes);
-
 // Create initial ADMIN account if it does not exist
 const ensureAdmin = async () => {
   const { ADMIN_NAME, ADMIN_EMAIL, ADMIN_PASSWORD } = process.env;

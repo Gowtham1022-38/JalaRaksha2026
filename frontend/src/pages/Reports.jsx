@@ -1,7 +1,7 @@
 
 import { useState } from "react";
 import { Download, FileText } from "lucide-react";
-import { API_BASE, getToken } from "../services/api";
+import { apiUrl, getToken } from "../services/api";
 import { useLanguage } from "../contexts/LanguageContext";
 import { localizeApiMessage } from "../services/apiMessage";
 
@@ -17,7 +17,7 @@ export default function Reports() {
     try {
       const token = getToken();
 
-      const response = await fetch(`${API_BASE}/reports/export`, {
+      const response = await fetch(apiUrl("/reports/export"), {
         headers: {
           Authorization: `Bearer ${token}`,
         },

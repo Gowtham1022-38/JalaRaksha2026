@@ -12,7 +12,7 @@ npm install
 npm start
 ```
 
-Configure `backend/.env` with database and JWT settings. Database settings support `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD`, or the equivalent `PG*` names.
+Configure `backend/.env` with database and JWT settings. Database settings support `DATABASE_URL` (recommended for Neon) or `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD` (or equivalent `PG*` names).
 
 Frontend:
 
@@ -22,7 +22,16 @@ npm install
 npm start
 ```
 
-Set `REACT_APP_API_URL` to override the default `http://localhost:5000/api`.
+For local development, the frontend defaults to `http://localhost:5000/api`.
+Production builds must set `REACT_APP_API_URL`; see the
+[cloud deployment guide](documentation/DEPLOYMENT.md).
+
+## Cloud deployment
+
+See [documentation/DEPLOYMENT.md](documentation/DEPLOYMENT.md) for the Neon
+schema-only setup, Render environment configuration, Vercel SPA routing, and
+deployment order. Cloud resources must be created and connected manually; this
+change does not create resources or deploy the application.
 
 ## Application access and language
 

@@ -8,6 +8,7 @@ import {
   findUserByEmail,
   findUserById,
 } from "../models/usermodel.js";
+import { getJwtSecret } from "../src/config/jwt.js";
 
 // User Registration
 export const register = async (req, res) => {
@@ -107,7 +108,7 @@ export const login = async (req, res) => {
       {
         id: user.id,
       },
-      process.env.JWT_SECRET || "jalaraksha-development-only-secret",
+      getJwtSecret(),
       {
         expiresIn: process.env.JWT_EXPIRES_IN || "8h",
       }

@@ -53,6 +53,7 @@ const messageKeys = {
   "Water quality analysis completed.": "analysis.notesCompleted",
   "Request failed": "api.requestFailed",
   "Failed to fetch": "api.network",
+  "REACT_APP_API_URL is not configured": "api.apiUrlMissing",
 };
 
 export function localizeApiMessage(message, language = localStorage.getItem("jalaraksha_language")) {

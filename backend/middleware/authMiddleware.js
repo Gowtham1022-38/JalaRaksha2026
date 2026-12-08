@@ -1,6 +1,7 @@
 
 import jwt from "jsonwebtoken";
 import pool from "../src/config/db.js";
+import { getJwtSecret } from "../src/config/jwt.js";
 
 const authMiddleware = async (req, res, next) => {
   try {
@@ -17,7 +18,7 @@ const authMiddleware = async (req, res, next) => {
 
     const decoded = jwt.verify(
       token,
-      process.env.JWT_SECRET || "jalaraksha-development-only-secret"
+      getJwtSecret()
     );
 
     if (!decoded.id) {

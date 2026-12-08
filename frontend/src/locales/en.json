@@ -178,6 +178,7 @@
   "status.RESOLVED": "Resolved",
   "status.CLOSED": "Closed",
   "api.network": "Unable to connect to the server. Check your connection and try again.",
+  "api.apiUrlMissing": "The backend API URL is not configured. Set REACT_APP_API_URL in the frontend deployment.",
   "api.requestFailed": "The request could not be completed.",
   "api.authRequired": "Please sign in to continue.",
   "api.invalidToken": "Your session is invalid or expired. Please sign in again.",

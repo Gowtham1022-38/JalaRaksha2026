@@ -1,0 +1,9 @@
+These local image assets were extracted from the user-provided Untitled.zip
+Figma PDF exports for JalaRaksha2026:
+
+- login-ocean.jpg: Login / Desktop ocean composition
+- ocean-wallpaper.jpg: Shared ocean wallpaper
+- ocean-wave-texture.jpg: Shared wave texture
+- mobile-dashboard-wave.jpg: Mobile dashboard wave image
+
+Source: C:\Users\Aarohan\Downloads\Untitled.zip

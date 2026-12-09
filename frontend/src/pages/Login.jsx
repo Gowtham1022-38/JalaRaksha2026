@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { Droplets } from "lucide-react";
+import { Droplets, Mail, LockKeyhole } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../services/api";
 import { useLanguage } from "../contexts/LanguageContext";
@@ -50,31 +50,37 @@ export default function Login() {
         <h1>{t("login.welcome")}</h1>
         <p>{t("login.description")}</p>
 
-        <label>
+        <label className="login-field">
           {t("login.email")}
-          <input
-            type="email"
-            value={form.email}
-            onChange={(e) =>
-              setForm({ ...form, email: e.target.value })
-            }
-            required
-          />
+          <div className="login-input-wrap">
+            <Mail aria-hidden="true" />
+            <input
+              type="email"
+              value={form.email}
+              onChange={(e) =>
+                setForm({ ...form, email: e.target.value })
+              }
+              required
+            />
+          </div>
         </label>
 
-        <label>
+        <label className="login-field">
           {t("login.password")}
-          <input
-            type="password"
-            value={form.password}
-            onChange={(e) =>
-              setForm({ ...form, password: e.target.value })
-            }
-            required
-          />
+          <div className="login-input-wrap">
+            <LockKeyhole aria-hidden="true" />
+            <input
+              type="password"
+              value={form.password}
+              onChange={(e) =>
+                setForm({ ...form, password: e.target.value })
+              }
+              required
+            />
+          </div>
         </label>
 
-        {error && <div className="analysis-error">{error}</div>}
+        {error && <div className="analysis-error" role="alert">{error}</div>}
 
         <button className="primary-button" disabled={loading}>
           {loading ? t("login.signingIn") : t("login.signIn")}
